@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/jobqueue}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+
+worker:
+  enabled: ${WORKER_MODE:false}
+  id: ${WORKER_ID:default-worker}
+
+logging:
+  level:
+    com.keerat.jobqueue: INFO

@@ -1,0 +1,131 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: jobqueue-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: jobqueue
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: jobqueue-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobqueue
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      WORKER_MODE: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-1:
+    build: .
+    container_name: jobqueue-worker-1
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobqueue
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      WORKER_MODE: "true"
+      WORKER_ID: worker-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-2:
+    build: .
+    container_name: jobqueue-worker-2
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobqueue
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      WORKER_MODE: "true"
+      WORKER_ID: worker-2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-3:
+    build: .
+    container_name: jobqueue-worker-3
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobqueue
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      WORKER_MODE: "true"
+      WORKER_ID: worker-3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-4:
+    build: .
+    container_name: jobqueue-worker-4
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobqueue
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      WORKER_MODE: "true"
+      WORKER_ID: worker-4
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker-5:
+    build: .
+    container_name: jobqueue-worker-5
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobqueue
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      WORKER_MODE: "true"
+      WORKER_ID: worker-5
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: jobqueue-prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: jobqueue-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_USER: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  grafana-data:
