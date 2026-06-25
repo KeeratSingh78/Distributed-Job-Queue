@@ -7,6 +7,7 @@ import com.keerat.jobqueue.repository.JobRepository;
 import com.keerat.jobqueue.repository.WorkerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -63,6 +64,10 @@ public class StaleJobSweeper {
         
         // Reset these jobs back to PENDING so they can be picked up again
         for (Job job : staleJobs) {
+            // Phase 4: Set MDC context for structured log correlation
+            MDC.put("jobId", job.getId().toString());
+            MDC.put("jobType", job.getType());
+            
             job.setStatus(JobStatus.PENDING);
             job.setWorkerId(null);
             job.setUpdatedAt(LocalDateTime.now());
@@ -70,6 +75,10 @@ public class StaleJobSweeper {
             
             log.warn("Job reclaimed from dead worker: jobId={}, oldWorkerId={}", 
                     job.getId(), job.getWorkerId());
+            
+            // Phase 4: Clear job-specific MDC
+            MDC.remove("jobId");
+            MDC.remove("jobType");
         }
         
         log.info("Reclaimed {} jobs from {} dead workers", 

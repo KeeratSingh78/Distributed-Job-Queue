@@ -343,18 +343,19 @@ A: Horizontal worker scaling via ECS auto-scaling based on PENDING job count. Da
 - Performance benchmarking (1500+ jobs/min)
 - See [PHASE2_SUMMARY.md](PHASE2_SUMMARY.md) for details
 
-### 🚧 Phase 3: Advanced Features (NEXT)
-- [ ] Recurring jobs with cron expressions
-- [ ] Job dependencies (parent/child jobs)
-- [ ] Job priority aging
-- [ ] Rate limiting per job type
-- [ ] Job batching
+### ✅ Phase 3: Advanced Features (COMPLETED)
+- Recurring jobs with cron expressions (`/api/recurring-jobs`)
+- Job dependencies (parent/child with BLOCKED status)
+- Job priority aging (anti-starvation, configurable boost)
+- Rate limiting per job type (DB sliding window, HTTP 429)
+- See [PHASE3_COMPLETE.md](PHASE3_COMPLETE.md) for details
 
-### 📋 Phase 4: Production Observability
-- [ ] Grafana dashboards JSON
-- [ ] Structured JSON logging
-- [ ] CloudWatch integration
-- [ ] Alert rules
+### ✅ Phase 4: Production Observability (COMPLETED)
+- [x] Grafana dashboards JSON (auto-provisioned, 7 panels)
+- [x] Structured JSON logging (Logback + Logstash encoder + MDC)
+- [x] CloudWatch integration (optional profile activation)
+- [x] Alert rules (7 Prometheus rules + Alertmanager)
+- See [PHASE4_COMPLETE.md](PHASE4_COMPLETE.md) for details
 
 ### ☁️ Phase 5: AWS Deployment
 - [ ] Push to ECR

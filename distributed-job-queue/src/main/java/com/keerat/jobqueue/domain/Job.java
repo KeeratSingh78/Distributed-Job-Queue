@@ -53,6 +53,25 @@ public class Job {
     @Column(name = "failure_reason", columnDefinition = "TEXT")
     private String failureReason;
     
+    /**
+     * Phase 3: Parent job ID for dependency tracking.
+     * Job stays BLOCKED until parent job completes.
+     */
+    @Column(name = "parent_job_id")
+    private UUID parentJobId;
+    
+    /**
+     * Phase 3: Link back to the recurring job schedule that spawned this job.
+     */
+    @Column(name = "recurring_job_id")
+    private UUID recurringJobId;
+    
+    /**
+     * Phase 3: Rate limit key for per-type throttling (e.g., "EMAIL:user@example.com").
+     */
+    @Column(name = "rate_limit_key", length = 200)
+    private String rateLimitKey;
+    
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
     
@@ -77,3 +96,4 @@ public class Job {
         }
     }
 }
+

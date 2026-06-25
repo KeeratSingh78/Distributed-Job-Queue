@@ -1,0 +1,73 @@
+groups:
+  - name: job-queue-alerts
+    rules:
+
+      # --- Queue Depth ---
+      - alert: HighQueueDepth
+        expr: jobs_queue_depth > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High queue depth"
+          description: "PENDING queue depth is {{ $value }} (threshold 500) for more than 5 minutes."
+
+      - alert: CriticalQueueDepth
+        expr: jobs_queue_depth > 2000
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical queue depth"
+          description: "PENDING queue depth is {{ $value }} (threshold 2000). Workers may be stuck or overwhelmed."
+
+      # --- Failure Rate ---
+      - alert: HighJobFailureRate
+        expr: |
+          (rate(jobs_failed_total[5m]) / clamp_min(rate(jobs_completed_total[5m]), 1)) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High job failure rate"
+          description: "Job failure rate is {{ $value | humanizePercentage }} (threshold 10%) over the last 5 minutes."
+
+      # --- Workers ---
+      - alert: NoActiveWorkers
+        expr: workers_active_count == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No active workers"
+          description: "All workers are down. No jobs are being processed."
+
+      - alert: WorkerDown
+        expr: up{job="job-queue-workers"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Worker instance down"
+          description: "Worker instance {{ $labels.instance }} is unreachable."
+
+      # --- Dead Letter Queue ---
+      - alert: DLQGrowing
+        expr: rate(jobs_dlq_total[5m]) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dead Letter Queue is growing"
+          description: "Jobs are continuously landing in the DLQ. Investigate failing job handlers."
+
+      # --- Latency ---
+      - alert: HighProcessingLatency
+        expr: |
+          histogram_quantile(0.95, rate(jobs_processing_duration_seconds_bucket[5m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High job processing latency"
+          description: "P95 processing duration is {{ $value }}s (threshold 10s)."

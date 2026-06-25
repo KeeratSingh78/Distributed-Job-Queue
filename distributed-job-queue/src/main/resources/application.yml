@@ -39,6 +39,28 @@ retry:
   base-delay-ms: 5000
   max-jitter-ms: 1000
 
+# Phase 3: Rate Limiting
+# Controls how many jobs of each type can be submitted per time window.
+rate-limit:
+  enabled: true
+  default-max-per-minute: 200  # Fallback limit for unlisted job types
+  window-seconds: 60            # Sliding window duration
+  rules:
+    EMAIL: 100
+    IMAGE_PROCESSING: 20
+    REPORT_GENERATION: 10
+    DATA_SYNC: 50
+
+# Phase 3: Priority Aging (anti-starvation)
+# Long-waiting PENDING jobs automatically get priority boosts.
+priority:
+  aging:
+    enabled: true
+    interval-minutes: 5         # How often to run the aging check
+    wait-threshold-minutes: 5   # Jobs older than this get boosted
+    boost-amount: 1             # Priority increment per interval
+    max-priority: 10            # Priority cap (never exceeds this)
+
 management:
   endpoints:
     web:
@@ -56,5 +78,5 @@ logging:
   level:
     com.keerat.jobqueue: INFO
     org.springframework: INFO
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+

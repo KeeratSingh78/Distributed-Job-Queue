@@ -1,0 +1,14 @@
+# Phase 4: CloudWatch metrics profile
+# Activate via: --spring.profiles.active=cloudwatch
+# or SPRING_PROFILES_ACTIVE=cloudwatch
+
+management:
+  metrics:
+    export:
+      cloudwatch:
+        namespace: DistributedJobQueue
+        step: 60s
+
+cloud:
+  aws:
+    region: ap-south-1

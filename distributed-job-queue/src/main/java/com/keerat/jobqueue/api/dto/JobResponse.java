@@ -30,6 +30,12 @@ public class JobResponse {
     private LocalDateTime runAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    /** Phase 3: Present when this is a child job in a dependency chain */
+    private UUID parentJobId;
+
+    /** Phase 3: Present when this job was spawned by a recurring schedule */
+    private UUID recurringJobId;
     
     public static JobResponse fromJob(Job job) {
         return JobResponse.builder()
@@ -46,6 +52,9 @@ public class JobResponse {
                 .runAt(job.getRunAt())
                 .createdAt(job.getCreatedAt())
                 .updatedAt(job.getUpdatedAt())
+                .parentJobId(job.getParentJobId())
+                .recurringJobId(job.getRecurringJobId())
                 .build();
     }
 }
+

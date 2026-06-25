@@ -83,11 +83,13 @@ The following has been implemented:
 - ✅ Enhanced JobRepository with new query methods
 - ✅ Created comprehensive PHASE2_TESTING.md guide
 
-### Phase 3: Advanced Features
-- [ ] Recurring jobs with cron expressions
-- [ ] Job dependencies (parent/child relationships)
-- [ ] Job priority aging (boost priority for waiting jobs)
-- [ ] Rate limiting per job type
+### Phase 3: Advanced Features ✅ COMPLETED
+- ✅ Recurring jobs with cron scheduling (`RecurringJobService`, `RecurringJobScheduler`, `/api/recurring-jobs`)
+- ✅ Job dependencies (parent/child with BLOCKED status, `JobDependencyService`)
+- ✅ Priority aging anti-starvation (`PriorityAgingService`, bulk UPDATE every 5min)
+- ✅ Rate limiting per job type (DB sliding window, HTTP 429, `RateLimitService`)
+- ✅ 23 new integration tests (RecurringJobIntegrationTest, JobDependencyTest, PriorityAgingTest, RateLimitTest)
+- ✅ Phase 3 documented in PHASE3_COMPLETE.md
 
 ### Phase 4: Production Observability
 - [ ] Create Grafana dashboards JSON

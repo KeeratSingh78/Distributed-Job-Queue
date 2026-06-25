@@ -3,6 +3,7 @@ package com.keerat.jobqueue.worker;
 import com.keerat.jobqueue.domain.Job;
 import com.keerat.jobqueue.domain.JobStatus;
 import com.keerat.jobqueue.repository.JobRepository;
+import com.keerat.jobqueue.service.JobDependencyService;
 import com.keerat.jobqueue.service.RetryService;
 import com.keerat.jobqueue.worker.handlers.JobHandler;
 import io.micrometer.core.instrument.Counter;
@@ -12,6 +13,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -34,6 +36,7 @@ public class JobWorker {
     
     private final JobRepository jobRepository;
     private final RetryService retryService;
+    private final JobDependencyService jobDependencyService;
     private final List<JobHandler> handlers;
     private final MeterRegistry meterRegistry;
     
@@ -56,6 +59,9 @@ public class JobWorker {
     
     @PostConstruct
     public void start() {
+        // Phase 4: Set MDC context for worker identification in structured logs
+        MDC.put("workerId", workerId);
+        
         // Build handler map
         handlerMap = handlers.stream()
                 .collect(Collectors.toMap(JobHandler::getJobType, h -> h));
@@ -225,6 +231,11 @@ public class JobWorker {
     private void processJob(Job job) {
         Timer.Sample sample = Timer.start(meterRegistry);
         
+        // Phase 4: Set MDC context for structured log correlation
+        MDC.put("jobId", job.getId().toString());
+        MDC.put("jobType", job.getType());
+        MDC.put("workerId", workerId);
+        
         try {
             log.info("Processing job: id={}, type={}, attempt={}/{}", 
                     job.getId(), job.getType(), job.getAttemptCount() + 1, job.getMaxAttempts());
@@ -269,6 +280,10 @@ public class JobWorker {
                     .tag("type", job.getType())
                     .register(meterRegistry)
                     .increment();
+        } finally {
+            // Phase 4: Clear job-specific MDC context after processing
+            MDC.remove("jobId");
+            MDC.remove("jobType");
         }
     }
     
@@ -282,6 +297,12 @@ public class JobWorker {
         
         log.info("Job completed: id={}, type={}, workerId={}", 
                 job.getId(), job.getType(), workerId);
+        
+        // Phase 3: Unblock any child jobs waiting on this parent
+        int unblocked = jobDependencyService.checkAndUnblockChildren(job.getId());
+        if (unblocked > 0) {
+            log.info("Unblocked {} child job(s) after parent {} completed", unblocked, job.getId());
+        }
     }
     
     @Transactional

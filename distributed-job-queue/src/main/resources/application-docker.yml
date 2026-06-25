@@ -1,4 +1,6 @@
 spring:
+  profiles:
+    active: docker
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/jobqueue}
     username: ${SPRING_DATASOURCE_USERNAME:admin}

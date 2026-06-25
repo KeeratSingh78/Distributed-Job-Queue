@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 
 @Data
 @Builder
@@ -30,4 +31,11 @@ public class CreateJobRequest {
     private Integer maxAttempts = 3;
     
     private LocalDateTime runAt;
+    
+    /**
+     * Phase 3: Optional parent job ID. If set, this job is created with BLOCKED status
+     * and becomes PENDING only after the parent job completes.
+     */
+    private UUID parentJobId;
 }
+

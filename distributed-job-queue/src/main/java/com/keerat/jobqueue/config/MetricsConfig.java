@@ -1,6 +1,7 @@
 package com.keerat.jobqueue.config;
 
 import com.keerat.jobqueue.domain.JobStatus;
+import com.keerat.jobqueue.repository.DeadLetterJobRepository;
 import com.keerat.jobqueue.repository.JobRepository;
 import com.keerat.jobqueue.repository.WorkerRepository;
 import io.micrometer.core.instrument.Gauge;
@@ -20,6 +21,7 @@ public class MetricsConfig {
     private final MeterRegistry meterRegistry;
     private final JobRepository jobRepository;
     private final WorkerRepository workerRepository;
+    private final DeadLetterJobRepository deadLetterJobRepository;
     
     @PostConstruct
     public void setupMetrics() {
@@ -45,6 +47,24 @@ public class MetricsConfig {
         Gauge.builder("workers.active.count", workerRepository,
                 repo -> repo.countActiveWorkers(LocalDateTime.now().minusSeconds(30)))
                 .description("Number of active workers")
+                .register(meterRegistry);
+        
+        // Phase 4: Blocked jobs gauge (dependency tracking)
+        Gauge.builder("jobs.blocked.count", jobRepository,
+                repo -> repo.countByStatus(JobStatus.BLOCKED))
+                .description("Number of BLOCKED jobs waiting on parent completion")
+                .register(meterRegistry);
+        
+        // Phase 4: Dead Letter Queue count gauge
+        Gauge.builder("jobs.dlq.count", deadLetterJobRepository,
+                repo -> repo.count())
+                .description("Current number of jobs in the Dead Letter Queue")
+                .register(meterRegistry);
+        
+        // Phase 4: Completed jobs gauge
+        Gauge.builder("jobs.completed.count", jobRepository,
+                repo -> repo.countByStatus(JobStatus.COMPLETED))
+                .description("Total number of COMPLETED jobs")
                 .register(meterRegistry);
     }
 }
